@@ -1,0 +1,156 @@
+<Window x:Class="SaruEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
+        Title="SaruEditor" Width="1100" Height="780" MinWidth="700" MinHeight="430"
+        FontFamily="Yu Gothic UI, Meiryo, Segoe UI" FontSize="13"
+        Foreground="#253247" Background="White" AllowDrop="True"
+        PreviewKeyDown="Window_PreviewKeyDown" Closing="Window_Closing"
+        PreviewDragOver="Window_DragOver" Drop="Window_Drop">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="Foreground" Value="#253247"/>
+            <Setter Property="BorderBrush" Value="#DCE3ED"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="7,5"/>
+            <Setter Property="BorderBrush" Value="#DCE3ED"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="ToggleButton">
+            <Setter Property="Padding" Value="15,5"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#DCE3ED"/>
+            <Setter Property="Foreground" Value="#627086"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#E8F0FD"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#85A9E0"/>
+                                <Setter Property="Foreground" Value="#1757AB"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#2867D7"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#2867D7"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <DockPanel LastChildFill="True">
+        <Border DockPanel.Dock="Top" Background="#FAFBFD" BorderBrush="#E3E8EF" BorderThickness="0,0,0,1" Padding="7,4">
+            <Menu Background="Transparent">
+                <MenuItem Header="ファイル (_F)">
+                    <MenuItem Header="新しいウィンドウ (_N)" InputGestureText="Ctrl+N" Click="New_Click"/>
+                    <MenuItem Header="開く… (_O)" InputGestureText="Ctrl+O" Click="Open_Click"/>
+                    <Separator/>
+                    <MenuItem Header="保存 (_S)" InputGestureText="Ctrl+S" Click="Save_Click"/>
+                    <MenuItem Header="名前を付けて保存… (_A)" InputGestureText="Ctrl+Shift+S" Click="SaveAs_Click"/>
+                    <MenuItem Header="ディスクから再読み込み (_R)" Click="Reload_Click"/>
+                    <Separator/>
+                    <MenuItem Header="閉じる (_C)" InputGestureText="Ctrl+W" Click="Close_Click"/>
+                </MenuItem>
+                <MenuItem Header="編集 (_E)">
+                    <MenuItem x:Name="UndoMenu" Header="元に戻す (_U)" InputGestureText="Ctrl+Z" Click="Undo_Click"/>
+                    <MenuItem x:Name="RedoMenu" Header="やり直す (_R)" InputGestureText="Ctrl+Y" Click="Redo_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="CutMenu" Header="切り取り (_T)" InputGestureText="Ctrl+X" Click="Cut_Click"/>
+                    <MenuItem Header="コピー (_C)" InputGestureText="Ctrl+C" Click="Copy_Click"/>
+                    <MenuItem x:Name="PasteMenu" Header="貼り付け (_P)" InputGestureText="Ctrl+V" Click="Paste_Click"/>
+                    <MenuItem Header="すべて選択 (_A)" InputGestureText="Ctrl+A" Click="SelectAll_Click"/>
+                    <Separator/>
+                    <MenuItem Header="検索… (_F)" InputGestureText="Ctrl+F" Click="Find_Click"/>
+                    <MenuItem Header="置換… (_H)" InputGestureText="Ctrl+H" Click="Replace_Click"/>
+                    <MenuItem Header="次を検索" InputGestureText="F3" Click="FindNext_Click"/>
+                    <MenuItem Header="前を検索" InputGestureText="Shift+F3" Click="FindPrevious_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="TimestampMenu" Header="日時を挿入" InputGestureText="F5" Click="Timestamp_Click"/>
+                </MenuItem>
+                <MenuItem Header="表示 (_V)">
+                    <MenuItem x:Name="ViewMenu" Header="View — 読み取り専用 (_V)" IsCheckable="True" Click="View_Click"/>
+                    <MenuItem x:Name="EditMenu" Header="Edit — 編集 (_E)" IsCheckable="True" Click="Edit_Click"/>
+                    <MenuItem Header="モードを切り替え" InputGestureText="Ctrl+E" Click="ToggleMode_Click"/>
+                    <Separator/>
+                    <MenuItem x:Name="WrapMenu" Header="右端で折り返す (_W)" IsCheckable="True" Click="Wrap_Click"/>
+                    <MenuItem Header="拡大 (_I)" InputGestureText="Ctrl++" Click="ZoomIn_Click"/>
+                    <MenuItem Header="縮小 (_O)" InputGestureText="Ctrl+-" Click="ZoomOut_Click"/>
+                    <MenuItem Header="100% に戻す" InputGestureText="Ctrl+0" Click="ZoomReset_Click"/>
+                </MenuItem>
+                <MenuItem Header="ツール (_T)">
+                    <MenuItem Header="エクスプローラーでフォルダーを開く (_E)" Click="Reveal_Click"/>
+                    <MenuItem Header="ファイルのパスをコピー (_C)" Click="CopyPath_Click"/>
+                </MenuItem>
+                <MenuItem Header="ヘルプ (_H)">
+                    <MenuItem Header="更新を確認… (_U)" Click="Update_Click"/>
+                    <MenuItem Header="SaruEditor について (_A)" Click="About_Click"/>
+                </MenuItem>
+            </Menu>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="#FAFBFD" BorderBrush="#E3E8EF" BorderThickness="0,0,0,1" Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="ファイル" Foreground="#627086" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBox x:Name="AddressBar" Grid.Column="1" IsReadOnly="True" AutomationProperties.AutomationId="AddressBar" ToolTip="ファイルのフルパス — Alt+D で選択"/>
+                <Button Grid.Column="2" Content="開く…" Click="Open_Click" Margin="8,0,0,0" ToolTip="Ctrl+O"/>
+            </Grid>
+        </Border>
+        <Border DockPanel.Dock="Top" BorderBrush="#E3E8EF" BorderThickness="0,0,0,1" Padding="12,10">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <ToggleButton x:Name="ViewButton" Content="View" Click="View_Click" AutomationProperties.AutomationId="ViewMode" ToolTip="読み取り専用 — Ctrl+E で切替"/>
+                    <ToggleButton x:Name="EditButton" Content="Edit" Click="Edit_Click" Margin="4,0,0,0" AutomationProperties.AutomationId="EditMode" ToolTip="編集 — Ctrl+E で切替"/>
+                    <TextBlock x:Name="ModeHint" Foreground="#627086" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                </StackPanel>
+                <ComboBox x:Name="LanguageSelector" Grid.Column="2" Width="135" VerticalContentAlignment="Center" Padding="7,3" SelectionChanged="Language_Changed" AutomationProperties.AutomationId="Language" ToolTip="ハイライトする言語"/>
+                <Button x:Name="SaveButton" Grid.Column="3" Content="保存" Margin="10,0,0,0" Click="Save_Click" ToolTip="Ctrl+S"/>
+            </Grid>
+        </Border>
+        <Border x:Name="FindBar" DockPanel.Dock="Top" Visibility="Collapsed" Background="#F5F8FC" BorderBrush="#DCE3ED" BorderThickness="0,0,0,1" Padding="12,8">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="検索" Width="42" VerticalAlignment="Center"/>
+                    <TextBox x:Name="FindText" Grid.Column="1" AutomationProperties.AutomationId="FindText" KeyDown="FindText_KeyDown" TextChanged="FindText_Changed"/>
+                    <Button Grid.Column="2" Content="前へ" Click="FindPrevious_Click"/>
+                    <Button Grid.Column="3" Content="次へ" Click="FindNext_Click"/>
+                    <CheckBox x:Name="MatchCase" Grid.Column="4" Content="大文字/小文字" VerticalAlignment="Center" Margin="10,0"/>
+                    <Button Grid.Column="5" Content="✕" Click="CloseFind_Click" ToolTip="検索を閉じる (Esc)"/>
+                </Grid>
+                <Grid x:Name="ReplaceRow" Visibility="Collapsed" Margin="0,7,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="置換" Width="42" VerticalAlignment="Center"/>
+                    <TextBox x:Name="ReplaceText" Grid.Column="1" AutomationProperties.AutomationId="ReplaceText"/>
+                    <Button x:Name="ReplaceOneButton" Grid.Column="2" Content="置換" Click="ReplaceOne_Click"/>
+                    <Button x:Name="ReplaceAllButton" Grid.Column="3" Content="すべて置換" Click="ReplaceAll_Click"/>
+                </Grid>
+                <TextBlock x:Name="FindStatus" Foreground="#627086" Margin="42,4,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Background="#FAFBFD" BorderBrush="#E3E8EF" BorderThickness="0,1,0,0" Padding="12,6">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="SaveStatus" Foreground="#627086" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="PositionStatus" Grid.Column="1" Margin="15,0"/>
+                <TextBlock x:Name="LanguageStatus" Grid.Column="2" Margin="10,0"/>
+                <TextBlock x:Name="EncodingStatus" Grid.Column="3" Margin="10,0" Foreground="#627086"/>
+                <TextBlock x:Name="ZoomStatus" Grid.Column="4" Margin="10,0,0,0"/>
+            </Grid>
+        </Border>
+        <avalon:TextEditor x:Name="Editor" AutomationProperties.AutomationId="CodeEditor"
+            FontFamily="Consolas, Yu Gothic UI" FontSize="15" ShowLineNumbers="True" Padding="8,12,12,12"
+            Background="White" Foreground="#253247" LineNumbersForeground="#929BAA"
+            HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+            TextChanged="Editor_TextChanged"/>
+    </DockPanel>
+</Window>

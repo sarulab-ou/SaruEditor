@@ -1,0 +1,3 @@
+# Preserve upstream license notices, including their original whitespace.
+docs/licenses/*.txt -whitespace
+docs/third-party-licenses.txt -whitespace
