@@ -33,3 +33,11 @@ dotnet run --project tests/SaruEditor.UpdateTests -c Release
 ```
 
 更新の実動作テストは `artifacts/update-smoke-result.json` に結果を記録する。ビルド成果物と一時試験データは Git 対象外。
+
+## v0.1.0 セットアップ EXE — 2026-12-09
+
+Windows 11 x64 で、WSL の NSIS 3.09 を使って `SaruEditor_0.1.0_x64-setup.exe` を生成した。配布済み ZIP の5ファイルと、セットアップの元になった5ファイルのハッシュがすべて一致した。製品用セットアップのアーカイブ検査と SHA-256 照合は成功。
+
+製品名だけを分離したテスト版で、サイレントインストール、5ファイル一致、スタートメニュー、Windows のアンインストール登録、アプリ起動、再インストール、起動中・更新ロック中の操作拒否、ユーザーファイルを保持するアンインストールまで、23項目が成功した。結果は `artifacts/installer-smoke-result.json` に記録した。セットアップの対話画面と、インストール済みアプリの公開版をまたぐネットワーク更新は未検証。
+
+再現するには `package-installer.ps1` に `-ProductName SaruEditorSmoke-<8桁以上の16進数>` を渡して固有名のセットアップを作成し、PowerShell 7 で `test-installer.ps1` に `-InstallerPath`、`-PackageDirectory`、`-ProductName` を指定する。

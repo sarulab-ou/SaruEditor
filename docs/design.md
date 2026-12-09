@@ -7,6 +7,7 @@
 - `src/SaruEditor.Updater`：実行中アプリの終了待ち、ファイル置換、再起動と起動確認。
 - `tests`：外部フレームワークを必要としないコンソールテスト。WPF テストは STA スレッドで実際のコントロールを操作する。
 - `scripts/package.ps1`：自己完結型の Windows x64 バイナリ、ZIP、SHA256SUMS.txt の生成。
+- `installer/SaruEditor.nsi` と `scripts/package-installer.ps1`：検証済みの ZIP と同じ内容を使う、ユーザー単位のセットアップ EXE の生成。
 
 SaruMD v0.1.30 の操作を参照した独立実装。Markdown プレビューに必要な WebView と Rust の代わりに、Windows ネイティブの WPF と AvalonEdit を使用する。フォントは SaruMD と同じ UDEV Gothic HS 2.2.0。フォントは無加工で同梱し、OFL と元フォントの通知を保持する。
 
@@ -34,6 +35,10 @@ SaruMD v0.1.30 の操作を参照した独立実装。Markdown プレビュー�
 
 ## 公開手順
 
-バージョンの正本は `Directory.Build.props`。ビルド時の `-Version` 指定も可能。Windows 上でテスト・パッケージ生成を行い、ZIP と `SHA256SUMS.txt` を同じ安定版タグ `vX.Y.Z` のリリースに添付する。ZIP名は `SaruEditor_X.Y.Z_win-x64.zip`。リポジトリは公開状態にする。CI は検証・成果物生成までで、自動公開しない。
+バージョンの正本は `Directory.Build.props`。ビルド時の `-Version` 指定も可能。Windows 上でテスト・パッケージ生成を行い、ZIP と `SHA256SUMS.txt` を同じ安定版タグ `vX.Y.Z` のリリースに添付する。ZIP名は `SaruEditor_X.Y.Z_win-x64.zip`。セットアップも配布する場合は、同じ版の `SaruEditor_X.Y.Z_x64-setup.exe` と `.exe.sha256` を添付する。リポジトリは公開状態にする。CI は検証・成果物を生成し、公開は別途行う。
+
+セットアップ EXE はユーザー単位でスタートメニューとアンインストールを登録する。更新ヘルパーが置き換えるのはアプリの5ファイルのみで、アンインストーラーと登録は保持する。Windows のアプリ一覧のバージョンは最後に実行したセットアップの版で、現在のアプリの版は「ヘルプ → SaruEditor について」で確認できる。
+
+`package-installer.ps1` は NSIS を PATH または通常のインストール先から探す。別の場所にある Windows 版は `-Makensis` で、WSL 用に展開済みの Ubuntu パッケージは `-WslNsisRoot` で指定できる。`-PackageDirectory` には `update.json` を含む生成済みパッケージを渡す。
 
 公開ネットワークを通じた実際の旧版→新版更新は、少なくとも2つの版の配布が必要。ローカルの検証と公開リリース経由の検証は区別して記録する。

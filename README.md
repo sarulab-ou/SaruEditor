@@ -2,13 +2,18 @@
 
 Windows 用のシンプルなコードエディターです。SaruMD の日本語メニュー、フルパス表示、1文書1ウィンドウの操作感を引き継ぎ、コードの閲覧と編集に絞っています。
 
-**[Windows x64 ZIP をダウンロード](https://github.com/sarulab-ou/SaruEditor/releases/download/v0.1.0/SaruEditor_0.1.0_win-x64.zip)** · [リリースノート](https://github.com/sarulab-ou/SaruEditor/releases/tag/v0.1.0) · [SHA-256](https://github.com/sarulab-ou/SaruEditor/releases/download/v0.1.0/SHA256SUMS.txt)
+**[Windows x64 インストーラ](https://github.com/sarulab-ou/SaruEditor/releases/download/v0.1.0/SaruEditor_0.1.0_x64-setup.exe)** · [ZIP 版](https://github.com/sarulab-ou/SaruEditor/releases/download/v0.1.0/SaruEditor_0.1.0_win-x64.zip) · [リリースノート](https://github.com/sarulab-ou/SaruEditor/releases/tag/v0.1.0)
 
 ## 起動
 
-配布 ZIP を書き込み可能なフォルダーにすべて展開し、`SaruEditor.exe` を開きます。初回も更新時もインストーラーは不要です。.NET ランタイムを同梱した Windows x64 向けアプリです。`SaruEditor.Updater.exe` とライセンスファイルも同じフォルダーに置いてください。
+Windows x64 用です。.NET ランタイムを同梱しています。
 
-ローカルビルドは `artifacts/SaruEditor_0.1.0_win-x64/SaruEditor.exe`、配布 ZIP は `artifacts/SaruEditor_0.1.0_win-x64.zip` に生成します。
+- **セットアップ EXE**：実行すると、現在のユーザーの `%LOCALAPPDATA%\Programs\SaruEditor` にインストールします。スタートメニューの「SaruEditor」から起動でき、Windows の「インストールされているアプリ」からアンインストールできます。
+- **ZIP**：書き込み可能なフォルダーにすべて展開し、`SaruEditor.exe` を開きます。`SaruEditor.Updater.exe` とライセンスファイルも同じフォルダーに置いてください。
+
+どちらの方法で導入しても、以降はアプリの「ヘルプ → 更新を確認…」から再起動して更新できます。
+
+ダウンロードの検証には各 SHA-256 を使用できます。[セットアップ EXE の SHA-256](https://github.com/sarulab-ou/SaruEditor/releases/download/v0.1.0/SaruEditor_0.1.0_x64-setup.exe.sha256) · [ZIP の SHA-256](https://github.com/sarulab-ou/SaruEditor/releases/download/v0.1.0/SHA256SUMS.txt)
 
 ## 使い方
 
@@ -51,5 +56,7 @@ dotnet run --project tests/SaruEditor.Tests
 dotnet run --project tests/SaruEditor.UpdateTests
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1
 ```
+
+セットアップ EXE を作るには、上のパッケージ生成後に NSIS 3.x を用意し、`./scripts/package-installer.ps1` を実行します。`artifacts/SaruEditor_0.1.0_x64-setup.exe` と SHA-256 を生成します。
 
 [設計・更新仕様](docs/design.md) · [検証記録](docs/verification.md) · [MITライセンス](LICENSE) · [第三者ライセンス](docs/third-party-licenses.txt)

@@ -22,9 +22,13 @@ jobs:
       - run: dotnet run --project tests/SaruEditor.Tests -c Release
       - run: dotnet run --project tests/SaruEditor.UpdateTests -c Release
       - run: ./scripts/package.ps1
+      - run: choco install nsis --yes --no-progress
+      - run: ./scripts/package-installer.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: SaruEditor-win-x64
           path: |
             artifacts/*.zip
+            artifacts/*-setup.exe
+            artifacts/*-setup.exe.sha256
             artifacts/SHA256SUMS.txt
