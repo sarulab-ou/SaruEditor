@@ -25,6 +25,13 @@ SetDatablockOptimize on
   !error "SETUP_EXE must identify the output installer filename."
 !endif
 
+; These paths are read by makensis on the build host.
+!ifdef NSIS_WIN32_MAKENSIS
+  !define PAYLOAD_PATH "${PAYLOAD_DIR}\"
+!else
+  !define PAYLOAD_PATH "${PAYLOAD_DIR}/"
+!endif
+
 !define PRODUCT_KEY "Software\${PRODUCT_NAME}"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
 
@@ -45,7 +52,7 @@ ShowUninstDetails show
 !define MUI_CUSTOMFUNCTION_ABORT HandleUserAbort
 !define MUI_CUSTOMFUNCTION_UNABORT un.HandleUserAbort
 !insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_LICENSE "${PAYLOAD_DIR}/LICENSE"
+!insertmacro MUI_PAGE_LICENSE "${PAYLOAD_PATH}LICENSE"
 ; The per-user destination is fixed in the UI. NSIS /D= can select an isolated
 ; directory for deployment tests. No file associations or desktop shortcut.
 !insertmacro MUI_PAGE_INSTFILES
@@ -288,11 +295,11 @@ Section "$(InstallSection)" SecMain
   InitPluginsDir
   SetOutPath "$PLUGINSDIR\payload"
   ClearErrors
-  File /oname=SaruEditor.exe "${PAYLOAD_DIR}/SaruEditor.exe"
-  File /oname=SaruEditor.Updater.exe "${PAYLOAD_DIR}/SaruEditor.Updater.exe"
-  File /oname=LICENSE "${PAYLOAD_DIR}/LICENSE"
-  File /oname=third-party-licenses.txt "${PAYLOAD_DIR}/third-party-licenses.txt"
-  File /oname=update.json "${PAYLOAD_DIR}/update.json"
+  File /oname=SaruEditor.exe "${PAYLOAD_PATH}SaruEditor.exe"
+  File /oname=SaruEditor.Updater.exe "${PAYLOAD_PATH}SaruEditor.Updater.exe"
+  File /oname=LICENSE "${PAYLOAD_PATH}LICENSE"
+  File /oname=third-party-licenses.txt "${PAYLOAD_PATH}third-party-licenses.txt"
+  File /oname=update.json "${PAYLOAD_PATH}update.json"
   ${If} ${Errors}
     StrCpy $FailureMessage "$(StageFailed)"
     Call Fail
